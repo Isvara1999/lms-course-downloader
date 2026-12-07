@@ -268,19 +268,27 @@ function addErrorCard(fileName, reason, data) {
 }
 
 function diagnostico(reason, tipo, origen, antesOk) {
-    const r = `${reason || ''} ${tipo || ''}`.toLowerCase();
-    const adivinado = (origen && origen.como || '').startsWith('GENERADO');
-    let d = '';
-    if (antesOk) d += `Este archivo SÍ se descargó bien el ${antesOk}: ahora falla, probablemente lo dieron de baja o lo cambiaron de lugar. `;
-    if (r.includes('invalido') || r.includes('no es un pdf') || r.includes('incompleta') || r.includes('vacío')) d += 'El servidor respondió, pero el contenido no es el archivo esperado (página de error/bloqueo o descarga cortada). ';
-    if (r.includes('404') || r.includes('410')) d = 'El archivo ya no existe en el servidor: enlace roto o dado de baja por la universidad.';
-    else if (r.includes('403') || r.includes('401')) d = 'El servidor rechazó el acceso (sin permiso, o el nombre del archivo no coincide con el real).';
-    else if (r.includes('cloudflare') || r.includes('bloqueo') || r === 'cf') d = 'Bloqueo anti-bots (Cloudflare): abrirlo a mano en el navegador.';
-    else if (r.includes('timeout')) d = 'El sitio tardó demasiado en responder: reintentar más tarde.';
-    else if (r.includes('ssl')) d = 'Problema con el certificado de seguridad del sitio.';
-    else if (r.includes('500') || r.includes('502') || r.includes('503') || r.includes('server')) d = 'Error del servidor del sitio: reintentar más tarde.';
-    if (adivinado) d += (d ? ' ' : '') + 'OJO: esta ruta la adiviné por patrón, no aparece como enlace en la página; puede que esa lectura sea un video, una web o no exista como PDF.';
-    return d;
+    const t = (tipo || '').toLowerCase();
+    const r = (reason || '').toLowerCase();
+    const partes = [];
+    if (antesOk) partes.push(`Este archivo SÍ se descargó bien el ${antesOk}: ahora falla, probablemente lo retiraron o lo cambiaron de lugar.`);
+
+    // La causa se decide primero por el TIPO de error (no por palabras sueltas del mensaje) y los textos se acumulan
+    let causa = '';
+    if (t === 'invalido') causa = 'El servidor respondió, pero el contenido no es el archivo esperado (página de error, de login o descarga cortada): puede que tu sesión haya vencido o que el sitio lo bloquee.';
+    else if (t === 'bloqueo') causa = 'El sitio devolvió una página de bloqueo anti-bots: ábrelo a mano en el navegador.';
+    else if (t === '404' || r.includes('404') || r.includes('410')) causa = 'El archivo ya no existe en el servidor: enlace roto o dado de baja.';
+    else if (t === 'auth' || r.includes('403') || r.includes('401')) causa = 'El servidor rechazó el acceso (sin permiso, o el nombre del archivo no coincide con el real).';
+    else if (t === 'timeout' || r.includes('timeout')) causa = 'El sitio tardó demasiado en responder: reintentar más tarde.';
+    else if (t === 'ssl' || r.includes('ssl')) causa = 'Problema con el certificado de seguridad del sitio.';
+    else if (/nameresolution|getaddrinfo|max retries/.test(r)) causa = 'No se pudo conectar con el sitio (dominio caído, servidor apagado o sin conexión).';
+    else if (t === 'server' || /\b5\d\d\b/.test(r)) causa = 'Error del servidor del sitio: reintentar más tarde.';
+    if (causa) partes.push(causa);
+
+    if (((origen && origen.como) || '').startsWith('GENERADO')) {
+        partes.push('Ojo: esta ruta se dedujo por patrón y no aparece como enlace en la página; puede que esa lectura sea un video, una web o no exista como PDF.');
+    }
+    return partes.join(' ');
 }
 
 const ESTADOS_LINK = {

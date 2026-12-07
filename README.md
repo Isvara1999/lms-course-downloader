@@ -1,5 +1,9 @@
 # LMS Course Downloader
 
+[![tests](https://github.com/Isvara1999/lms-course-downloader/actions/workflows/tests.yml/badge.svg)](https://github.com/Isvara1999/lms-course-downloader/actions/workflows/tests.yml)
+[![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-green.svg)](LICENSE)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
+
 Herramienta local para descargar de forma ordenada el material de un curso de **Canvas LMS** (PDFs, archivos de
 módulos, lecturas enlazadas) y guardar como PDF los artículos web que el curso enlaza, con una interfaz que muestra
 el progreso en vivo y explica **por qué** falla cada archivo que no se pudo bajar.
@@ -8,6 +12,19 @@ el progreso en vivo y explica **por qué** falla cada archivo que no se pudo baj
 > institución educativa. Está pensado para uso **personal y educativo, con tu propia cuenta**. Eres responsable de
 > cumplir los términos de uso de tu institución y de los sitios que visites, y de respetar los derechos de autor del
 > material: no lo redistribuyas. El software se ofrece "tal cual", sin garantía (ver licencia).
+
+## Vista previa
+
+<p align="center">
+  <img src="docs/captura-materias.png" alt="Lista de materias tras conectar" width="620">
+</p>
+<p align="center">
+  <img src="docs/captura-descarga.png" alt="Progreso de la descarga, enlaces clasificados y errores explicados" width="520">
+</p>
+
+*Capturas de la [demo](#probar-la-demo-sin-cuenta) con un Canvas simulado y datos inventados.* Al final de cada
+descarga la app muestra qué se bajó, cómo clasificó cada enlace (video, artículo guardado como PDF, recuperado de una
+copia archivada, bloqueado…) y, para cada archivo que falló, **de dónde salió y por qué falló**.
 
 ## Qué hace
 
@@ -48,7 +65,8 @@ flowchart LR
 | `backend/main.py` | API local + servidor del frontend, con validación de `Host` y `Origin` |
 | `backend/config.py` | Configuración por variables de entorno o `config.local.json` |
 | `extension/` | Extensión MV3 que entrega la sesión de Canvas al backend local |
-| `tests/` | 41 pruebas, todas sin red (Canvas simulado) |
+| `demo/` | Canvas simulado con datos inventados y lanzador de la demo |
+| `tests/` | 45 pruebas, todas sin red (Canvas simulado) |
 
 ## Decisiones de diseño
 
@@ -67,9 +85,24 @@ flowchart LR
 - **El estado sensible no vive en el proyecto.** La sesión está solo en memoria; el manifiesto va a
   `%LOCALAPPDATA%`; la configuración personal está fuera de git.
 
+## Probar la demo (sin cuenta)
+
+Ejecuta la app completa contra un Canvas **simulado** con datos inventados: no necesita cuenta, Internet ni
+configuración, y no toca tus carpetas.
+
+```bash
+pip install -r backend/requirements.txt
+python demo/demo.py
+```
+
+Se abre `http://localhost:8765`: pulsa **Conectar**, elige un curso y mira el progreso. El curso de ejemplo incluye a
+propósito un archivo retirado, un "PDF" que en realidad es una página de login y varios tipos de enlaces. Solo se
+simulan las tres operaciones que saldrían a Internet (guardar páginas con Chrome, abrir sitios externos y la Wayback
+Machine); el resto es el código real.
+
 ## Puesta en marcha (Windows)
 
-Requisitos: Python 3.11+ y, para guardar artículos como PDF, Chrome o Edge instalado.
+Requisitos: Python 3.12+ y, para guardar artículos como PDF, Chrome o Edge instalado.
 
 ```bash
 git clone <este-repositorio>
@@ -116,7 +149,8 @@ python -m pytest
 
 Las pruebas levantan un Canvas simulado y cubren: paginación y reintentos, escritura atómica y validación,
 reparación de archivos dañados, memoria entre corridas, el mecanismo de adaptadores y las reglas de seguridad del
-servidor. No tocan Internet ni tus carpetas reales.
+servidor. No tocan Internet ni tus carpetas reales. Además se ejecutan automáticamente en **GitHub Actions** (Linux y Windows,
+Python 3.12 a 3.14) en cada `push`.
 
 ## Limitaciones
 
