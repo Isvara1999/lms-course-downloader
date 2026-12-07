@@ -36,8 +36,8 @@ copia archivada, bloqueado…) y, para cada archivo que falló, **de dónde sali
   *"este archivo antes se descargaba bien y ahora falla"* (probablemente lo dieron de baja).
 - **Lecturas web y videos**: los artículos se guardan como PDF (con Chrome/Edge ya instalado), los videos y
   carpetas de Drive quedan como enlaces, y todo se resume en un `Enlaces de lecturas.md`.
-- **Rescate de lo que falló**: como último recurso recupera una copia de la **Wayback Machine** (en una prueba real
-  recuperó 7 de 13 descargas que habían fallado).
+- **Rescate de lo que falló**: como último recurso recupera una copia de la **Wayback Machine** cuando el sitio
+  original ya no tiene el archivo (la [demo](#probar-la-demo-sin-cuenta) incluye un ejemplo que puedes reproducir).
 - **Sin token**: autenticación con tu sesión del navegador mediante una extensión propia que envía las cookies
   **solo a `localhost`** (también acepta un token de API opcional).
 
@@ -66,7 +66,7 @@ flowchart LR
 | `backend/config.py` | Configuración por variables de entorno o `config.local.json` |
 | `extension/` | Extensión MV3 que entrega la sesión de Canvas al backend local |
 | `demo/` | Canvas simulado con datos inventados y lanzador de la demo |
-| `tests/` | 45 pruebas, todas sin red (Canvas simulado) |
+| `tests/` | 47 pruebas, todas sin red (Canvas simulado) |
 
 ## Decisiones de diseño
 
@@ -105,7 +105,7 @@ Machine); el resto es el código real.
 Requisitos: Python 3.12+ y, para guardar artículos como PDF, Chrome o Edge instalado.
 
 ```bash
-git clone <este-repositorio>
+git clone https://github.com/Isvara1999/lms-course-downloader.git
 cd lms-course-downloader
 copy backend\config.example.json backend\config.local.json   # edita canvas_url y directorio_base
 iniciar.bat                                                   # instala dependencias y abre http://localhost:8000
@@ -149,14 +149,14 @@ python -m pytest
 
 Las pruebas levantan un Canvas simulado y cubren: paginación y reintentos, escritura atómica y validación,
 reparación de archivos dañados, memoria entre corridas, el mecanismo de adaptadores y las reglas de seguridad del
-servidor. No tocan Internet ni tus carpetas reales. Además se ejecutan automáticamente en **GitHub Actions** (Linux y Windows,
+servidor. No tocan Internet ni tus carpetas reales. Una de ellas arranca la demo completa y comprueba su API de punta a punta. Además se ejecutan automáticamente en **GitHub Actions** (Linux y Windows,
 Python 3.12 a 3.14) en cada `push`.
 
 ## Limitaciones
 
 - Los **videos no se descargan** (YouTube, Vimeo, Panopto…): se guardan como enlace.
 - Los sitios que bloquean descargas automáticas quedan marcados como *"abrir a mano"*.
-- Windows es el único sistema probado.
+- Las pruebas automáticas corren en Linux y Windows (GitHub Actions). La aplicación completa, incluidos `iniciar.bat` y el guardado de PDFs con Chrome o Edge, solo se ha probado en Windows.
 
 ## Licencia
 
