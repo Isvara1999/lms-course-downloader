@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LMS Course Downloader</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="glass-container">
+        <header>
+            <div class="header-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            </div>
+            <h1>LMS Course Downloader</h1>
+            <p>Descarga masiva asíncrona de archivos</p>
+        </header>
+
+        <section class="config-section" id="config-section">
+            <div class="input-group">
+                <label for="api-key">Canvas API Key (opcional)</label>
+                <div class="api-key-container">
+                    <input type="password" id="api-key" placeholder="Déjalo vacío para usar la sesión de la extensión">
+                    <button id="btn-load-courses" class="btn primary">Conectar</button>
+                </div>
+                <div class="help-box" id="help-box">
+                    <p class="help-title">Conectar sin token</p>
+                    <p>1) Inicia sesión en Canvas en Chrome. 2) Con la extensión de la carpeta <strong>extension/</strong>, toca <strong>Conectar con la app</strong>. 3) Vuelve aquí y toca <strong>Conectar</strong> con la clave vacía.</p>
+                    <p class="help-warning">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                        Nunca compartas este código. Da acceso total a tu usuario.
+                    </p>
+                </div>
+            </div>
+            
+            <div id="course-selector" class="hidden">
+                <label>Selecciona la Materia a Descargar</label>
+                <div id="courses-grid" class="courses-grid">
+                    <!-- Las tarjetas de materias se inyectarán aquí por JS -->
+                </div>
+            </div>
+        </section>
+
+        <section id="progress-section" class="hidden">
+            <div class="progress-header">
+                <h3 id="status-text">Conectando...</h3>
+                <span class="pulse"></span>
+            </div>
+            <div class="progress-bar-bg">
+                <div id="progress-bar-fill" class="progress-bar-fill"></div>
+            </div>
+            <div class="stats-cards">
+                <div class="card">
+                    <span class="val" id="stat-ok">0</span>
+                    <span class="label">Descargados</span>
+                </div>
+                <div class="card">
+                    <span class="val" id="stat-skip">0</span>
+                    <span class="label">Omitidos</span>
+                </div>
+                <div class="card">
+                    <span class="val" id="stat-error">0</span>
+                    <span class="label">Errores</span>
+                </div>
+            </div>
+            <button id="btn-back" class="btn hidden" style="margin-top: 1rem; width: 100%;">← Volver a Materias</button>
+        </section>
+
+        <section id="log-section" class="hidden">
+            <h3>Registro de Sistema</h3>
+            <div class="logs-container" id="logs"></div>
+        </section>
+
+        <section id="links-section" class="hidden">
+            <h3>Lecturas web, videos y enlaces <span id="links-count"></span></h3>
+            <div id="links-grid" class="links-grid"></div>
+        </section>
+
+        <section id="errors-section" class="hidden">
+            <h3>Reporte de Enlaces Fallidos</h3>
+            <!-- Reemplazamos la tabla ancha por una grilla de tarjetas responsivas -->
+            <div id="errors-grid" class="errors-grid">
+                <!-- Tarjetas de error se inyectan aquí -->
+            </div>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

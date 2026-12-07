@@ -1,0 +1,12 @@
+{
+  "canvas_url": "https://tu-institucion.instructure.com",
+  "directorio_base": "C:\\Users\\TU_USUARIO\\Documents\\Canvas Descargas",
+  "titulos_ignorados": [
+    "conoce",
+    "recorrido",
+    "comunidad",
+    "foro",
+    "cierre"
+  ],
+  "adaptadores": {}
+}
