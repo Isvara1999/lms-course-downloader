@@ -4,6 +4,8 @@
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-green.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
 
+**Español** | [English](README.en.md)
+
 Herramienta local para descargar de forma ordenada el material de un curso de **Canvas LMS** (PDFs, archivos de
 módulos, lecturas enlazadas) y guardar como PDF los artículos web que el curso enlaza, con una interfaz que muestra
 el progreso en vivo y explica **por qué** falla cada archivo que no se pudo bajar.
@@ -13,8 +15,31 @@ el progreso en vivo y explica **por qué** falla cada archivo que no se pudo baj
 > cumplir los términos de uso de tu institución y de los sitios que visites, y de respetar los derechos de autor del
 > material: no lo redistribuyas. El software se ofrece "tal cual", sin garantía (ver licencia).
 
+## Contexto
+
+Lo hice para tener todo el material de mis cursos **ordenado y listo para trabajar con IA**. Con los archivos en
+carpetas claras puedo subirlos a herramientas como NotebookLM y hacerles consultas, crear mapas conceptuales,
+podcasts y audios, o pedir resúmenes y ejemplos. La idea es que el material deje de ser solo texto para leer: que se
+adapte a mis necesidades y a cómo aprendo yo, y que sea más dinámico y accesible, sobre todo al estudiar y al hacer
+trabajos prácticos.
+
+También lo pensé para mis compañeros: para poder llevar el contenido a casos reales y probar cómo lo aplicarían en la
+práctica, asistidos por IA, y no solo estudiar textos para aprobar un examen.
+
+**Mi rol:** definí el problema y los requisitos, tomé las decisiones de diseño (qué va en el núcleo y qué en
+adaptadores, qué no incluir por privacidad y términos de uso) y revisé y probé el resultado con mis propios cursos.
+
+**Uso de IA:** lo construí con asistencia de Claude (IA), que redactó gran parte del código y de las pruebas bajo mi
+dirección. Los commits lo reflejan con la línea `Co-Authored-By`.
+
+> Antes de subir material de un curso a una herramienta de IA, comprueba que tu institución y los derechos de autor lo
+> permiten.
+
 ## Vista previa
 
+<p align="center">
+  <img src="docs/demo.gif" alt="Recorrido de la demo: conectar, elegir un curso, ver el progreso, los enlaces clasificados y los errores explicados" width="640">
+</p>
 <p align="center">
   <img src="docs/captura-materias.png" alt="Lista de materias tras conectar" width="620">
 </p>
@@ -22,7 +47,7 @@ el progreso en vivo y explica **por qué** falla cada archivo que no se pudo baj
   <img src="docs/captura-descarga.png" alt="Progreso de la descarga, enlaces clasificados y errores explicados" width="520">
 </p>
 
-*Capturas de la [demo](#probar-la-demo-sin-cuenta) con un Canvas simulado y datos inventados.* Al final de cada
+*Capturas y GIF de la [demo](#probar-la-demo-sin-cuenta) con un Canvas simulado y datos inventados.* Al final de cada
 descarga la app muestra qué se bajó, cómo clasificó cada enlace (video, artículo guardado como PDF, recuperado de una
 copia archivada, bloqueado…) y, para cada archivo que falló, **de dónde salió y por qué falló**.
 
@@ -66,6 +91,7 @@ flowchart LR
 | `backend/config.py` | Configuración por variables de entorno o `config.local.json` |
 | `extension/` | Extensión MV3 que entrega la sesión de Canvas al backend local |
 | `demo/` | Canvas simulado con datos inventados y lanzador de la demo |
+| `docs/` | Capturas, GIF de la demo y [caso de estudio](docs/caso-de-estudio.md) |
 | `tests/` | 47 pruebas, todas sin red (Canvas simulado) |
 
 ## Decisiones de diseño
@@ -84,6 +110,11 @@ flowchart LR
   ajenos (anti CSRF), no usa CORS abierto y sirve el frontend desde el mismo origen.
 - **El estado sensible no vive en el proyecto.** La sesión está solo en memoria; el manifiesto va a
   `%LOCALAPPDATA%`; la configuración personal está fuera de git.
+
+## Caso de estudio
+
+[Un error que las capturas revelaron](docs/caso-de-estudio.md): cómo se detectó, por qué ocurría y qué prueba evita
+que vuelva. ([English](docs/case-study.md))
 
 ## Probar la demo (sin cuenta)
 
@@ -149,14 +180,16 @@ python -m pytest
 
 Las pruebas levantan un Canvas simulado y cubren: paginación y reintentos, escritura atómica y validación,
 reparación de archivos dañados, memoria entre corridas, el mecanismo de adaptadores y las reglas de seguridad del
-servidor. No tocan Internet ni tus carpetas reales. Una de ellas arranca la demo completa y comprueba su API de punta a punta. Además se ejecutan automáticamente en **GitHub Actions** (Linux y Windows,
-Python 3.12 a 3.14) en cada `push`.
+servidor. No tocan Internet ni tus carpetas reales. Una de ellas arranca la demo completa y comprueba su API de
+punta a punta. Además se ejecutan automáticamente en **GitHub Actions** (Linux y Windows, Python 3.12 a 3.14) en
+cada `push`.
 
 ## Limitaciones
 
 - Los **videos no se descargan** (YouTube, Vimeo, Panopto…): se guardan como enlace.
 - Los sitios que bloquean descargas automáticas quedan marcados como *"abrir a mano"*.
-- Las pruebas automáticas corren en Linux y Windows (GitHub Actions). La aplicación completa, incluidos `iniciar.bat` y el guardado de PDFs con Chrome o Edge, solo se ha probado en Windows.
+- Las pruebas automáticas corren en Linux y Windows (GitHub Actions). La aplicación completa, incluidos
+  `iniciar.bat` y el guardado de PDFs con Chrome o Edge, solo se ha probado en Windows.
 
 ## Licencia
 
